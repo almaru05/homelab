@@ -1,0 +1,39 @@
+---
+- hosts: all
+  become: yes
+  vars:
+    packages:
+    - kubeadm
+    - kubectl
+    - kubelet
+    - containerd.io
+
+  tasks:
+  - name: Reset Kubernetes cluster on node
+    command: kubeadm reset -f
+    ignore_errors: yes
+
+  - name: Removing Repo File of Kubernetes.
+    file:
+      path: /etc/apt/sources.list.d/kubernetes.list
+      state: absent
+
+  - name: Uninstalling kubernetes related packages
+    apt:
+      name: "{{ packages }}"
+      state: absent
+      purge: yes
+    ignore_errors: yes
+
+  - name: Removing required directories
+    file:
+      path: "{{ item }}"
+      state: absent
+    loop:
+      - /etc/kubernetes/
+      - /var/lib/etcd/
+      - /var/lib/kubelet/
+      - /etc/cni/
+      - /opt/cni/
+      - /root/.kube/
+      - "/home/{{ ansible_user }}/.kube/"

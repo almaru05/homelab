@@ -1,0 +1,82 @@
+# ============================================================================
+# Proxmox Configuration
+# ============================================================================
+# IMPORTANTE: Copia este archivo a terraform.tfvars y actualiza los valores
+# terraform.tfvars está en .gitignore y NO se versionará
+
+proxmox_endpoint   = "https://192.168.1.6:8006/"
+proxmox_api_token  = "root@pam!terraform=YOUR-API-TOKEN-HERE"
+proxmox_insecure   = true
+
+ssh_username = "root"
+ssh_password = "YOUR-SSH-PASSWORD"
+ssh_agent    = true
+
+# ============================================================================
+# Network Configuration
+# ============================================================================
+
+network_gateway = "192.168.1.1"
+network_subnet  = "192.168.1"
+network_bridge  = "vmbr0"
+
+# ============================================================================
+# VM Default Configuration
+# ============================================================================
+
+vm_user              = "user"
+vm_password          = "YOUR-VM-PASSWORD"
+ssh_public_key_path  = "~/.ssh/id_rsa.pub"
+vm_cloud_image       = "local:iso/jammy-server-cloudimg-amd64.img"
+vm_disk_datastore    = "local-lvm"
+
+# ============================================================================
+# Proxmox Nodes
+# ============================================================================
+
+proxmox_nodes = ["pv1", "pv2"]
+
+# ============================================================================
+# HAProxy Configuration
+# ============================================================================
+
+haproxy_count        = 2
+haproxy_vm_id_start  = 200
+haproxy_ip_start     = 200
+haproxy_cpu_cores    = 2
+haproxy_memory_mb    = 1024
+haproxy_disk_size_gb = 16
+
+# ============================================================================
+# Monitoring Configuration
+# ============================================================================
+
+monitoring_count        = 1
+monitoring_vm_id_start  = 203
+monitoring_ip_start     = 203
+monitoring_node         = "pv2"
+monitoring_cpu_cores    = 2
+monitoring_memory_mb    = 1024
+monitoring_disk_size_gb = 16
+
+# ============================================================================
+# Kubernetes Masters Configuration
+# ============================================================================
+
+k8s_master_count        = 3
+k8s_master_vm_id_start  = 205
+k8s_master_ip_start     = 205
+k8s_master_cpu_cores    = 4
+k8s_master_memory_mb    = 4096
+k8s_master_disk_size_gb = 16
+
+# ============================================================================
+# Kubernetes Workers Configuration
+# ============================================================================
+
+k8s_worker_count        = 3
+k8s_worker_vm_id_start  = 215
+k8s_worker_ip_start     = 215
+k8s_worker_cpu_cores    = 4
+k8s_worker_memory_mb    = 4096
+k8s_worker_disk_size_gb = 16

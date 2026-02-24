@@ -1,0 +1,26 @@
+---
+- hosts: kubernetes-worker-nodes
+  become: yes
+  vars_files:
+  - env_variables
+  tasks:
+  - name: Check if node is already joined
+    stat:
+      path: /etc/kubernetes/kubelet.conf
+    register: kubelet_conf
+
+  - name: Copying join command to worker nodes
+    copy:
+      src: "{{ token_file }}"
+      dest: /tmp/join_command.sh
+      mode: '0700'
+    when: not kubelet_conf.stat.exists
+
+  - name: Joining worker nodes with kubernetes master
+    shell: sh /tmp/join_command.sh
+    when: not kubelet_conf.stat.exists
+
+  - name: Remove temporary join command
+    file:
+      path: /tmp/join_command.sh
+      state: absent

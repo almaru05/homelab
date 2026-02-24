@@ -1,0 +1,63 @@
+---
+- hosts: kubernetes-master-nodes
+  become: yes
+  vars_files:
+  - env_variables 
+  tasks:
+  - name: Check if Kubernetes is already initialized
+    stat:
+      path: /etc/kubernetes/admin.conf
+    register: kube_init
+
+  - name: Pulling images required for setting up a Kubernetes cluster
+    command: kubeadm config images pull
+    when: not kube_init.stat.exists
+
+  - name: Initializing Kubernetes cluster
+    command: kubeadm init --apiserver-advertise-address {{ ad_addr }} --pod-network-cidr={{ cidr_v }}
+    register: output
+    when: not kube_init.stat.exists
+
+  - name: Generate join command for workers
+    command: kubeadm token create --print-join-command
+    register: join_command_raw
+    changed_when: false
+
+  - name: Storing Join Command locally
+    local_action: copy content="{{ join_command_raw.stdout }}" dest="{{ token_file }}"
+    become: no
+
+  - name: Setup kubeconfig for root
+    file:
+      path: /root/.kube
+      state: directory
+      mode: '0700'
+
+  - name: Copy admin.conf to root kubeconfig
+    copy:
+      src: /etc/kubernetes/admin.conf
+      dest: /root/.kube/config
+      remote_src: yes
+      mode: '0600'
+
+  - name: Setup kubeconfig for ansible_user
+    file:
+      path: "/home/{{ ansible_user }}/.kube"
+      state: directory
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user }}"
+      mode: '0700'
+
+  - name: Copy admin.conf to ansible_user kubeconfig
+    copy:
+      src: /etc/kubernetes/admin.conf
+      dest: "/home/{{ ansible_user }}/.kube/config"
+      remote_src: yes
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user }}"
+      mode: '0600'
+
+  - name: Install Network Add-on (Flannel)
+    become: no
+    command: kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
+    when: not kube_init.stat.exists

@@ -1,0 +1,16 @@
+---
+- hosts: kubernetes-master-nodes
+  become: no
+  tasks:
+  - name: Wait for nodes to be visible
+    command: kubectl get nodes
+    register: nodes_list
+    until: "'kworker-1' in nodes_list.stdout and 'kworker-2' in nodes_list.stdout"
+    retries: 20
+    delay: 10
+
+  - name: Label worker nodes
+    command: "kubectl label node {{ item }} node-role.kubernetes.io/worker=worker --overwrite"
+    loop:
+      - kworker-1
+      - kworker-2

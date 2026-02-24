@@ -1,0 +1,64 @@
+---
+- hosts: all
+  become: yes
+  vars_files:
+  - env_variables 
+  tasks:
+  - name: Install base packages
+    apt:
+      name: "{{ base_packages }}"
+      state: present
+      update_cache: yes
+
+  - name: Add Docker GPG key
+    apt_key:
+      url: https://download.docker.com/linux/ubuntu/gpg
+      state: present
+
+  - name: Add Docker repository
+    apt_repository:
+      repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu noble stable"
+      state: present
+
+  - name: Add Kubernetes GPG key
+    shell: "curl -fsSL https://pkgs.k8s.io/core:/stable:/v{{ k8s_version }}/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg"
+    args:
+      creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+  - name: Ensure keyrings directory exists
+    file:
+      path: /etc/apt/keyrings
+      state: directory
+      mode: '0755'
+
+  - name: Add Kubernetes repository
+    apt_repository:
+      repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v{{ k8s_version }}/deb/ /"
+      state: present
+      filename: kubernetes
+
+  - name: Install K8s and Containerd packages
+    apt:
+      name: "{{ k8s_packages }}"
+      state: present
+      update_cache: yes
+
+  - name: Configure containerd to use systemd cgroup
+    shell: |
+      mkdir -p /etc/containerd
+      containerd config default > /etc/containerd/config.toml
+      sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+    notify: restart containerd
+
+  - name: Starting and Enabling the required services
+    service:
+      name: "{{ item }}"
+      state: started
+      enabled: yes
+    loop: "{{ services }}"
+
+  handlers:
+  - name: restart containerd
+    service:
+      name: containerd
+      state: restarted
