@@ -1,43 +1,55 @@
-# 🏠 Homelab Infrastructure
+# 🏠 Infraestructura Homelab 🚧 (En construcción)
 
-Infrastructure-as-Code for a self-hosted Kubernetes cluster on Proxmox VE.
+Infraestructura como Código (Infrastructure-as-Code) para un clúster de Kubernetes autoalojado en Proxmox VE.
 
-## Structure
+> ⚠️ **Este proyecto está en construcción y puede sufrir cambios frecuentes.**
+
+---
+
+## 📁 Estructura
 
 ```
 homelab/
-├── terraform/    # Proxmox VM provisioning
-└── ansible/      # Kubernetes cluster configuration
+├── terraform/    # Aprovisionamiento de máquinas virtuales en Proxmox
+└── ansible/      # Configuración del clúster Kubernetes
 ```
 
-## Stack
+---
 
-- **Hypervisor**: Proxmox VE
-- **IaC**: Terraform (provider: bpg/proxmox)
-- **Config Management**: Ansible
-- **Orchestration**: Kubernetes (kubeadm)
+## 🧰 Stack tecnológico
 
-## Usage
+* **Hipervisor**: Proxmox VE
+* **IaC**: Terraform (provider: bpg/proxmox)
+* **Gestión de configuración**: Ansible
+* **Orquestación**: Kubernetes (kubeadm)
 
-### 1. Provision VMs with Terraform
+---
+
+## 🚀 Uso
+
+### 1️⃣ Aprovisionar las VMs con Terraform
 
 ```bash
 cd terraform
 cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars with your values
+# Edita terraform.tfvars con tus valores
 terraform init
 terraform plan
 terraform apply
 ```
 
-### 2. Configure Kubernetes with Ansible
+---
+
+### 2️⃣ Configurar Kubernetes con Ansible
 
 ```bash
 cd ansible
 ansible-playbook -i hosts setup_k8s_full.yml
 ```
 
-## Notes
+---
 
-- Copy `terraform/terraform.tfvars.example` to `terraform.tfvars` and fill in your values.
-- SSH keys and kubeconfig files are excluded from version control.
+## 📝 Notas
+
+* Copia `terraform/terraform.tfvars.example` a `terraform.tfvars` y rellena tus valores.
+* Las claves SSH y los archivos kubeconfig están excluidos del control de versiones.
